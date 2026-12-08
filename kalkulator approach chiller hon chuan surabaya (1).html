@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Approach Chiller - PT Hon Chuan Indonesia Surabaya Plant</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-hover: #273549;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --good: #10b981;
+            --warn: #f59e0b;
+            --bad: #ef4444;
+            --border: #334155;
+            --hci-blue: #004b93;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 1.75rem 1rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* HEADER WITH NAME TAG & LOGO ON TOP RIGHT */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+            padding: 1.25rem 1.5rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            border-left: 5px solid var(--accent);
+        }
+        .header-left {
+            flex: 1;
+        }
+        .plant-nametag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            margin-bottom: 0.55rem;
+        }
+        .plant-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--good);
+            box-shadow: 0 0 8px var(--good);
+        }
+        header h1 {
+            font-size: 1.65rem;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+            line-height: 1.25;
+        }
+        header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .header-logo-box {
+            background: #ffffff;
+            padding: 0.55rem 0.9rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+        }
+        .header-logo-box img {
+            height: 54px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* CONTROLS & REFRIGERANT SELECTOR BAR */
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: var(--card);
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+        .control-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        select.ref-select {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            padding: 0.5rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+        .ref-badge-info {
+            font-size: 0.78rem;
+            color: var(--muted);
+            background: var(--bg);
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+        .btn {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.95rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn.active {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--muted);
+        }
+        .btn-secondary:hover {
+            color: var(--text);
+            border-color: var(--muted);
+        }
+
+        /* REFRIGERANT SPEC STRIP */
+        .ref-spec-banner {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 10px;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.84rem;
+        }
+        .ref-spec-banner strong {
+            color: var(--accent);
+        }
+        .ref-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .ref-tag {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 0.2rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            color: #cbd5e1;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-header h2 {
+            font-size: 1.12rem;
+            color: var(--text);
+        }
+        .badge-type {
+            font-size: 0.72rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-ct {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--good);
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-bottom: 0.35rem;
+        }
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrapper input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.6rem 2.75rem 0.6rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .unit-label {
+            position: absolute;
+            right: 0.85rem;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+        .result-box {
+            margin-top: 1.1rem;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.45rem;
+        }
+        .result-title {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .result-value {
+            font-size: 1.55rem;
+            font-weight: 700;
+        }
+        .sub-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 0.65rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .sub-metric-item span {
+            display: block;
+        }
+        .sub-metric-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        .sub-metric-val {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+        .status-pill {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            margin-bottom: 0.45rem;
+        }
+        .diagnosis-text {
+            font-size: 0.84rem;
+            color: #cbd5e1;
+        }
+        .formula-note {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 0.55rem;
+            font-family: monospace;
+        }
+        .sync-note {
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-top: 0.25rem;
+        }
+
+        /* INTEGRATED SYSTEM ANALYSIS PANEL */
+        .analysis-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.75rem;
+            border-top: 4px solid var(--accent);
+        }
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .analysis-header h3 {
+            font-size: 1.18rem;
+            color: var(--text);
+        }
+        .health-badge {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+        }
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+        .analysis-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.15rem;
+        }
+        .analysis-box h4 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+        .finding-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+        .finding-item {
+            font-size: 0.87rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--accent);
+        }
+        .finding-item strong {
+            display: block;
+            margin-bottom: 0.2rem;
+            font-size: 0.9rem;
+        }
+        .action-priority {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.1rem 0.45rem;
+            border-radius: 4px;
+            margin-right: 0.4rem;
+            text-transform: uppercase;
+        }
+        .energy-callout {
+            margin-top: 1rem;
+            padding: 0.85rem 1rem;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            font-size: 0.86rem;
+            color: #fde68a;
+            display: none;
+        }
+
+        .history-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            padding: 1.5rem 0;
+            font-size: 0.9rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+        @media (max-width: 820px) {
+            header {
+                flex-direction: column-reverse;
+                align-items: flex-start;
+            }
+            .header-logo-box {
+                align-self: flex-end;
+            }
+            .grid, .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="plant-nametag">
+                    <span class="plant-dot"></span>
+                    <span>PT. Hon Chuan Indonesia — Surabaya Plant</span>
+                </div>
+                <h1>Kalkulator & Diagnostik Approach Chiller</h1>
+                <p>Monitoring Efisiensi Perpindahan Kalor Evaporator, Kondensor & Cooling Tower (Utility Engineering)</p>
+            </div>
+            <div class="header-logo-box" title="PT. Hon Chuan Indonesia">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAADICAMAAABlASxnAAAA7VBMVEX///8ARJoAQpkBAQEAQZn7/P0AQ5z//v8CQZcBRJkCPZOPpscAQJcAPZUFBQUBOpDz8/Pf39/Z4+739/fj4+Pr6+sPDw9vjrzj6PAiIiIgTpyYrMseHh4oKCjBwcHMzMw+Pj63xdvT09OXl5hnZmdSUlKfn5+EhIQ0NDQXFha4uLgkUJZ0dHVGRkaqqqqhtdDN1eFcXFyvwNcSRZMzXp6Fm71EaqRKcqd2kcNjga2xsbGOjo5zcnN/fn9LSkthYGFmiLh+m8U3Yp/Fzt0eRo4JPIotUY5Tb6MrV5xshLBbeapvhLJFbKJ5jbSotcvrp9C9AAASAklEQVR4nO2dC2PauLLHjW0FY2xjMHYhvN8QwpvQm5DQJCx7OLlNv//HuTOSnyTZJi25Pebo3y0UI8nWj9ForIdXELi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uI6oZPJPXwHXf6TIdJJ+t65KW+swf+4D+dMv88dJpHSuZlDqq4LDGR2Vcd8Wz9ZB/j3mx7/6TwUF/vVU+EM1PYKmQ13XFE3TFCp801z5/5BRIr5oirr4Ecm/Xei6TFPRBEwiFXtXFPqKxdHS1Wfyh6r620peZWRFSVElEmKCviTgzT1E/4pigtYevoLKPkUqm87owERJJVgCkWZ3lfIU/FNJqcvYmhb5kmGsEu9TSlFXrB26neBVRsQCwowOszBuDJiSUoa5P1nh3xHCohV5Dyk0G1FbzueTEnXWpcm8ca9qqX9kFcmPuM5jDUt5l02xNiaKmrLYsS4B/XpKkaldie+gBYmAVbxh/byarsNiXluTsVvz+jfsB1IKS/Az88I00IxjDevnpDxetIfTNF3DoEJRNdXrQ8FtJWhbpEn/GZYWa1huC3rhtdyqiz4oDAP0UAy2gz8oJEZ9N039X2pZLieFUtLAnJTFcHX/gG690diCGg1w9Q/3q/0ipTJg/4wLaZ0OLNF/E2nVFBZRikhqsbyebAumF2Ql/ftnYua2pfvlAmCi/47SiqI7JVhipF4YaqaoP1KV89XVtvBW5I3USGGbXp1DSuruDy0qVOjJwIqgom4IBbdzk6n5jnsUazp5Os/omtc7+tE87SmZA5RjDkt82X/RBkhRqbv98/SdAwVgYdb2y17RIW9CZg4vZFlu5HE6sER638O8FWr3WHqz9b1RYCG9h/7RLUYMOXzWocYe1gu7kkWF2tZqUvj4MCjJlZYUlx924X9nZ270EXdYIVxiYFe74dWvjg8UvgxVFnZ5hnU6sCLdlht9KounLRF+dXidbFc7MC4/mmW3licQZ4neEJbbYTHPPiyZv1VwIY3GlUp5sBInBSvoBwHWbrX93fFMsn3EqCtxYrDEMCvaBHdPhV9ugZ6SwnSliH7z83rH2MMKXJYoYhtcPBxn5LfwvBBdxxVYlh5vWKmQYcnI6upY01XmNRSXiMKKuWVF73KU3f3vufawCt8V0R0S80Z54g4raId4g3PUib3CtSLi/JAfw8W9GYYjd019PG5dCiuIt1JBdxh7ywoaIdy5NY58hh8QnYZupU8BlhuP6srDkeeLk9azilPTvk+MOayUf+um6ctfuHP+iQpLXQ6GHeI+6uBGQviz70qfcI5JSha92Y/Yw/LWOCiyvnojcscB92Qy+eF1azS9+VUPmmHcYaXcX13WlIlgbhuvaQ73ilN4A4Uji8KcHsrRYfjpPH0VVqnhDhxOVNkdeEjEH5Z4xoJG8FjC9C9VeW2d1qNJrnEiOqPOQ9knGV1T1Az2CrnroT+r703u79mIWO5cZ2PyCXSLcYcluvW4B/NZ+PPyWvCmI6wntiBtEspeoivYEFbuMcNSB1I0dbfcYof4pMueX4x9UOr1hWpJSAIsHFSW6VQ9rl5T6Fo2ncKSEcABLLibzHwhyEN2J/NxRtZbGqc+om2VKKzEKUTw3voYfTFlsHAZn6awyRhc+Ad/GCxcwXcAC8girOm5jmg1b92gzNYLgm1hq4VCvRvEuMMCy6L+HV2WMP17sTgHDReIQdFS+GGxWPwLfRYckSM+q4TrBpXM/5B5iq6j1NWFJ4XS0zMYjBT2pwJLdidBZf27lRSsnKsHnd1WT/HDdFogDBb0mIRYnigsDWDRWErTFumpp9I5W7GLsKyVDyvmDl72Igc9slo0TWFl/u2HVgAroYCxPH4NtKRTZhSWBnGa+j0Y3SHXtFvdYaulLdidN4w3LD9ezDyHvwFYqUNYqRRtWsFSbQ3XzlBYCrbayOLc6Y8JiIZl5DpzcrAewt+kM6/A8jo7zV8LrrjNUH0BK1CSjfSzIZoTgAUv8oFlZXAFaOZ/o5aV8gD5qFIeLIzOrwNYoTujZMiyTgEW3olE7cKDFSSlsDTw6DuQqtIWiGvgFdeyRDkMS9iWqBCN9fXEfBbAWoUH39+0rKdJoEeMYDUfls5KSLLk7J4He0PzUfXW78pxh+WOnqj78GCW67MisNCW1NAoDhzyQgeFxlmLhy2GDdvpdjsZBqFDbqiyFZQQ5cYdljtZoS22oW/egpVJh3I/ZXCHDwalipzAoFRZLLyNJzrdqUMD/sZO8ybyTwWWooY4+L1hkPQaV6lpEct6yogMVmPh7oQKrY/HfkDdNegGITGRYgMPcXfwog/rngTtMJ2hdhT0kCyCP2iGXgRfeNRFxKWx+26ZDjpgaryRNr/rorv4OfawvNmdlLYP1SOdwcruIrC0l7DwCNxIk8ZQo/eSsoYzanREBocoho0k3WbHVpie0Ix0Stmlw5aFisBiR6KwqJ6JQOZ7FSJ6TVP9fZiqmvl7jrHElSr6s9Ixt6yzYD46vBdw/h31r9BWzB9PoPv7UC9AflzfoxAJyaW/74dh7VfPU2RVeNT8dTQn0wwT0IyCaUNimahQlEksggpPWsBHCw/TD0mzEBXLTK4grAjWUpwKrISiDadHP8X2Ly006X0ysCBkV++PvDs+WfiuB5uBY79pIDCsBMQKi9Jx5+9JWtW8pX8nAOsstKQUaP01P+YEfrJxrin+1oETWOuQCNb+pSAOWh6xMmS71+nOMq+hn8UeVlhwi7M6Xm0aewhkQ6WfgmX5oRZu3TkirelS1yI78+MPSwz7LHRb6uNRAgiyXepyaCfdKcCKtEL2pAp1+dt7BqDoybkui9FGHntYh/sNKa3f3Y0iCGY6xCoUwcccFl1Ec2Bb2uI69+vGlRTI9KuiK4db+uM/6iAfwGIP2VGUZakg/OqmlMLVUJfZRs8ordjfSINpnUVgecb19VeeDIabf+crRReVV59vE3tYZ2ev2RYY1/B+a37MuiCt2bhf6JoSfnDSGdNJDCuf0eghYl60qviUna9z+yPlJQuT1UKXlZBXD8GC08R9woLCErFGUfNiPf1uNXmnq0/i9uhH5cCqTgyWfJagfovCOktEHkuD69lS+/t57qeb8EkhN3na46os93luUVAUFg7NxxwWG0ERWX3wb9gucD+PpqbOl8/znPUWMGLl5l+W5wpdVZOIPLtMDMM6hZFStqbU98IHovufFFXdDb9+mUwLpjeKjEoSq5DbTh6+DhV8zmL0gXjusHsAi875xBuWzOoV8iuiGH3UGp3cohOo6mK4/P707+erdKlUSl89fHn6uhwu8KmbsiwqCYYq5WZiihpW3GekZTY25zVCVqezCC330SiiN+NMH2sarGnDxbrecyhdWFFM1KyYYcUeliyLUUeMfxII7CwRsRJ3vbcntCd8Kqny4rFGZ4dCVKcBizl4qE/YuzBYZz6rhE8Ln2KnuTsvNMXfgecbIXaBUbsKPej1FGCFrIY5YuaasT26B2h1cUlyarkf0tXe58Ph8nEv+xOo9OtEpKywTmMVzcsm5n0+8+i5x+g2gMdCoUBXe+dyhYL5oMsBIEqUpQ0eMexndmENc7F9JvpVRvNAiFG9tA3qpyJLIXHbgPYq7OgDlgNpenwfFyzklqq7SMh/OTCH0AEZ4tPhNpr/7wyzoDfgBmVTd6eox56Y/H9UUmj87W2T01/unIsIv98NJ9G6Jrer3WEi+qK/WuBueLQnbPwR5eald2syf3lTXWh8IP9kGlu74uLi4uLi4vovV+ihHuEnfHz8WR+vl/5rV/TzbG8l+sT/tZaZBeVNgdhZT24IaGfphJaZz2P8TOxatdq03Sx0UYOVzXvRotmsVrMWpiU0LRRout/Cu8Uysc+2m9tkxdPT4Mkt9sF0r8h2/38qtOgazWplszYtPg+p8uxabf/clluEmc1+aCLuI+oVQZXROtspUpXL/Sb9wpoVO1irbrFyA7Xo9R3HGdTHRLAhZScP39wU61mWdDwaOE6xnW1V6pg5Wy/ekVaRFQTvNfrGUtubYvEWa9Wq0OKhtI3d7JeLPVwXf1m8JGt6Rf1vF5ZXtOFU7mwsoty/YMWPsZhiuVhsW7UNnvvWrlYq+KV1WYYCPwlWWzKcgSEZtyPHMST44BQZLLMu9fGka8noCvmOITllSDfoknwFkmHVulKZJiUtRzIGA8No9SQHwTTLUpuspUGN/hqSU6WlYTmCkC9KknNDj9Pi7T68Vx1JwtOSmTQjl5AAAEmDHphLayAZ5TKUDz/PrSRJdciTLUstuAg45cD5lq1LRqXiDGo3hjFGkl75nwNrcFPrDqTyuFqFSrfB5s0XsEjPMDrVbLNXlso1vE54o7CoZdWKULFms1vv9hggD1YzgFUFs5TQlGjuep7CMj1YNaBhtE2E9Y3cSUarVl2X4cKE6kAqdrPZm7phXFqXkNNY+7D61Vqtll0bRi+fHbezLqwW/NxS+5NuvNtYY9KmPzv8wD3/ixCscRYuDbmQliHdwnUWDaiUB4vcMkMTbPtNWHCCzSX9Ml8xoObrqGXVnMHIAHvwYEF7ImNHGtm3zByxxGL2UuoP0LRcWHVkDQXjbyFYAoNlbqTZzLX4T4IlgOm/CotYFsK6AUbUO4ORj4Bcp4+m5cKChN7FISxCrJewIE/vwkFGUMtbQJ8/gFVuoeGRbz4swexIg2pdqqB3FKwOlHIpddoGwPNh4WQkpO7U0JAYrGbZ6HYNRviTYOVHbluR7sKwBp3ZbNYHWGtJavkEmxWpDcZ/a7mwAGDd9GAZG8iyMQ5hdQ2natfRLKCWvTs0rQPLqn2TnHEYltCC5liRNqxFQRO8AVg1NHEXVrndbt/l4YhRbldNF9baKGbhgjrHe2xqFJZz2RsZ0sZ8CcuVMYbrH9OD1kiqwOW17Y3kXLiwmgOvRtBkPX2LwAIrAU7wrwsKq4lVPoQF7mlkh2GNAWkRHL73M4wBltUC59V0HTwIGna1D/2S07YvEBZc9MyCpsn6lk+ARXn0seG/sKzby8vLEVxmz3UdvmUJF9BqWoYHa+TDMmaQpe0cwILqzWyzC42ZwiJgmOt1BJZTs8C0biKWBd0r2IhvWRQWmGfxpkhhVbrj8Q12jncVcPwtCgtrYJpr2g98CiyjPpqtabd2CAtrk0SfBX6dfeH6rLZggUXOGCy87rwHi4YO0E4QluOHDoCp3O9DnUYmwhLyQOjWiMLCTnXUCWABvMFF323hFlhy9RYtGBDOioGDR5HsN+hwaDME067AiSSwr8+BVW56K10YLNMmIVi0N6wNaG8vWHeG1MsjLOzUHdYMwfkyu8POYODDarGjFvZNbRoUDRxoh5AbfvUxBJoHliVgfOJQWA7CusBm2XFjJjhbP4+wksAZYjAfVtJyL3yGsEzwvXgiA/rOT4Lll1tDWNlOv3UAqwsdsnFpWzZ0WcWmTWEBBMnNCnZTuTCtZrsVwJoR6EFHWWJC7LaBhjtrgnos8ABYUCvpEBZ2mRKDdWPaFxWEDZZSb1pWbYTRCbUsMC1IRWHZpmna7TV02WvoUbAZ1gbGHZ7o7pP6wxewxgZzqpEIflwGt7apOxAiEgZLqJY9WHno/QajTdHohWHZHcOozDaOVIFWSG0FGzF6PPQnXYjZw0EpwgLTYrCMSr0CVghRanZkGMXNpmw4M4zgERb0LeChAJZTB13WjX57BlHYDcC66RnMs4OP3HxGf3jpVAJYZWcNLwb1T9bGGNF7Q8cZC6Q2G2Dn06nCvWHduYXjpFspj9hNWB5crAEdeLblVOi9YcWBsMzu4dHBpmp9c1hXTi6d8kXdQcM1b8sDGmebI6du18o0Ust3yuW1sC6Div32hekX7fS78OHOoZ6oVh+Ub+wNphoM2uO6g9dVI9XB4GbDUoBHdYqf0R/mqzXfF1rVCxteusxdNy+aNC6vVhGJVRu3xvROiDSrNAHJN70bVpK96Y6hHLvapHe/NUiRdI9ClmzV7QCwrGaVDV00WW6Cp4EM3oiBP+pAgqK7LEu+ymLffBPOgqMO0ODyxK7C93ASs1a1axdZv1afYFmfv4QgtosUuLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLj+8/R/21wbkz1R02cAAAAASUVORK5CYII=" alt="Logo PT. Hon Chuan Indonesia">
+            </div>
+        </header>
+
+        <div class="controls-bar">
+            <div class="control-group">
+                <span class="control-label">Jenis Refrigeran:</span>
+                <select id="refrigerant-select" class="ref-select" onchange="onRefrigerantChange()">
+                    <option value="R134a" selected>R-134a (Centrifugal / Screw Medium Pressure)</option>
+                    <option value="R123">R-123 (Centrifugal Low Pressure / Vacuum)</option>
+                    <option value="R410A">R-410A (Scroll / High Pressure)</option>
+                    <option value="R407C">R-407C (Zeotropic Blend / Glide)</option>
+                    <option value="R513A">R-513A (Low-GWP R-134a Replacement)</option>
+                    <option value="R1234ze">R-1234ze(E) (HFO Ultra-Low GWP)</option>
+                    <option value="R22">R-22 (Legacy HCFC Chiller)</option>
+                    <option value="R717">R-717 / Ammonia (Industrial Chiller)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <span class="control-label">Satuan:</span>
+                <button class="btn active" id="btn-c" onclick="setUnit('C')">°C</button>
+                <button class="btn" id="btn-f" onclick="setUnit('F')">°F</button>
+            </div>
+
+            <div class="control-group">
+                <button class="btn btn-secondary" onclick="loadSample('optimal')">Contoh Normal</button>
+                <button class="btn btn-secondary" onclick="loadSample('fouling')">Contoh Bermasalah</button>
+                <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                <button class="btn" style="background: var(--good); color: #0f172a; border-color: var(--good);" onclick="saveLog()">Simpan Log</button>
+            </div>
+        </div>
+
+        <!-- REFRIGERANT THERMODYNAMIC CHARACTERISTIC BANNER -->
+        <div class="ref-spec-banner" id="ref-spec-banner">
+            <div>
+                <strong id="ref-title">R-134a (HFC-134a)</strong> — <span id="ref-char">Fluida tunggal (azeotropik/nol glide), tekanan operasi positif sedang.</span>
+            </div>
+            <div class="ref-tags" id="ref-tags">
+                <span class="ref-tag">Batas Evap Approach: ≤ 1.7°C</span>
+                <span class="ref-tag">Batas Cond Approach: ≤ 1.7°C</span>
+                <span class="ref-tag">Tekanan Evap (~5°C): ~2.5 bar(g)</span>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- 1. EVAPORATOR CARD -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h2>1. Evaporator Approach</h2>
+                        <span class="badge-type">Sisi Air Dingin</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="lchwt">Leaving Chilled Water Temp (LCHWT)</label>
+                        <div class="input-wrapper">
+                            <input type="number" step="0.1" id="lchwt" placeholder="Contoh: 6.7" oninput="calculate()">
+                            <span class="unit-label unit-sym">°C</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="evap_sat" id="evap-sat-label">Saturated Evaporator Refrigerant Temp</label>
+                        <div class="input-wrapper">
+                            <input type="number" step="0.1" id="evap_sat" placeholder="Contoh: 5.5" oninput="calculate()">
+                            <span class="unit-label unit-sym">°C</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-box" id="evap-box">
+                    <div class="result-header">
+                        <span class="result-title">Evaporator Approach</span>
+                        <span class="result-value" id="evap-val">--</span>
+                    </div>
+                    <div id="evap-status-wrap"></div>
+                    <p class="diagnosis-text" id="evap-desc">Masukkan suhu LCHWT dan saturasi refrigeran evaporator.</p>
+                    <div class="formula-note" id="evap-formula">Rumus: LCHWT - Evap Sat. Temp (Standar ≤ 1.7°C)</div>
+                </div>
+            </div>
+
+            <!-- 2. CONDENSER CARD -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h2>2. Condenser Approach</h2>
+                        <span class="badge-type">Sisi Air Pendingin</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="cond_sat" id="cond-sat-label">Saturated Condenser Refrigerant Temp</label>
+                        <div class="input-wrapper">
+                            <input type="number" step="0.1" id="cond_sat" placeholder="Contoh: 36.2" oninput="calculate()">
+                            <span class="unit-label unit-sym">°C</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="lcwt">Leaving Condenser Water Temp (LCWT / Hot Water)</label>
+                        <div class="input-wrapper">
+                            <input type="number" step="0.1" id="lcwt" placeholder="Contoh: 35.0" oninput="syncLcwt()">
+                            <span class="unit-label unit-sym">°C</span>
+                        </div>
+                        <div class="sync-note">*Otomatis tersinkronisasi dengan Hot Water Temp Cooling Tower</div>
+                    </div>
+                </div>
+
+                <div class="result-box" id="cond-box">
+                    <div class="result-header">
+                        <span class="result-title">Condenser Approach</span>
+                        <span class="result-value" id="cond-val">--</span>
+                    </div>
+                    <div id="cond-status-wrap"></div>
+                    <p class="diagnosis-text" id="cond-desc">Masukkan suhu saturasi refrigeran kondensor dan LCWT.</p>
+                    <div class="formula-note" id="cond-formula">Rumus: Cond Sat. Temp - LCWT (Standar ≤ 1.7°C)</div>
+                </div>
+            </div>
+
+            <!-- 3. COOLING TOWER CARD -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h2>3. Cooling Tower</h2>
+                        <span class="badge-type badge-ct">Approach & Range</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="ct_hw">Hot Water Temp (Inlet CT / LCWT)</label>
+                        <div class="input-wrapper">
+                            <input type="number" step="0.1" id="ct_hw" placeholder="Contoh: 35.0" oninput="syncCtHw()">
+                            <span class="unit-label unit-sym">°C</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ct_cw">Cold Water Temp (Outlet CT / ECWT)</label>
+                        <div class="input-wrapper">
+                            <input type="number" step="0.1" id="ct_cw" placeholder="Contoh: 29.5" oninput="calculate()">
+                            <span class="unit-label unit-sym">°C</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ct_wb">Ambient Wet Bulb Temp (WBT)</label>
+                        <div class="input-wrapper">
+                            <input type="number" step="0.1" id="ct_wb" placeholder="Contoh: 26.5" oninput="calculate()">
+                            <span class="unit-label unit-sym">°C</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-box" id="ct-box">
+                    <div class="sub-metrics">
+                        <div class="sub-metric-item">
+                            <span class="sub-metric-label">CT Approach</span>
+                            <span class="sub-metric-val" id="ct-app-val">--</span>
+                        </div>
+                        <div class="sub-metric-item">
+                            <span class="sub-metric-label">CT Range (ΔT)</span>
+                            <span class="sub-metric-val" id="ct-rng-val">--</span>
+                        </div>
+                    </div>
+                    <div id="ct-status-wrap"></div>
+                    <p class="diagnosis-text" id="ct-desc">Masukkan suhu Cold Water, Hot Water, dan Ambient Wet Bulb.</p>
+                    <div class="formula-note">Approach = Cold Water - WBT | Range = Hot Water - Cold Water</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INTEGRATED ANALYSIS & RECOMMENDATIONS -->
+        <div class="analysis-panel" id="analysis-panel">
+            <div class="analysis-header">
+                <h3>Analisa Sistem Terpadu & Saran Perbaikan</h3>
+                <span class="health-badge" id="overall-status-badge">Menunggu Input Data</span>
+            </div>
+
+            <div class="analysis-grid">
+                <div class="analysis-box">
+                    <h4>Analisa Akar Masalah (Root-Cause)</h4>
+                    <ul class="finding-list" id="root-cause-list">
+                        <li class="finding-item" style="border-left-color: var(--muted); color: var(--muted);">
+                            Masukkan parameter suhu pada kartu di atas untuk menjalankan analisa korelasi antara Evaporator, Kondensor, dan Cooling Tower.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="analysis-box">
+                    <h4>Rekomendasi Tindakan Perbaikan</h4>
+                    <ul class="finding-list" id="action-list">
+                        <li class="finding-item" style="border-left-color: var(--muted); color: var(--muted);">
+                            Daftar langkah pemeriksaan dan perbaikan teknis akan muncul secara otomatis berdasarkan hasil diagnosa.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="energy-callout" id="energy-callout"></div>
+        </div>
+
+        <!-- LOG / HISTORY -->
+        <div class="history-section">
+            <div class="history-header">
+                <h3 style="font-size: 1.1rem;">Riwayat Pencatatan (Logbook Utility)</h3>
+                <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="clearLogs()">Hapus Riwayat</button>
+            </div>
+            <div id="log-container">
+                <p class="empty-state">Belum ada data tersimpan. Klik "Simpan Log" untuk mencatat pembacaan saat ini.</p>
+            </div>
+        </div>
+
+        <footer>
+            Utility & Facility Engineering Tool • PT. Hon Chuan Indonesia — Surabaya Plant
+        </footer>
+    </div>
+
+    <script>
+        let currentUnit = 'C';
+        let logs = [];
+
+        // Refrigerant-specific thermodynamic profiles & AHRI/OEM approach thresholds (in °C)
+        const refrigerantProfiles = {
+            'R134a': {
+                name: 'R-134a (HFC-134a)',
+                desc: 'Fluida murni (nol glide), tekanan operasi positif sedang. Umum pada chiller sentrifugal & screw.',
+                evapOpt: 1.7, evapWarn: 2.8,
+                condOpt: 1.7, condWarn: 2.8,
+                evapPress: '~2.5 bar(g) @ 5°C',
+                condPress: '~8.1 bar(g) @ 36°C',
+                specificCondNote: 'Periksa potensi kerak mineral (scaling) pada tabung kondensor atau penurunan laju aliran air cooling tower.',
+                specificCondAction: 'Lakukan rotary tube brushing pada kondensor dan evaluasi dosing scale inhibitor di basin cooling tower.',
+                specificEvapNote: 'Periksa fouling sisi air dingin, level refrigeran pada sight glass, atau akumulasi oli kompresor di evaporator.'
+            },
+            'R123': {
+                name: 'R-123 (HCFC-123 — Low Pressure)',
+                desc: 'Beroperasi di bawah tekanan atmosfer (vakum) pada evaporator. Sangat sensitif terhadap kebocoran udara (non-condensables).',
+                evapOpt: 1.5, evapWarn: 2.5,
+                condOpt: 1.5, condWarn: 2.5,
+                evapPress: '~ -0.60 bar(g) [Vakum] @ 5°C',
+                condPress: '~ +0.35 bar(g) @ 36°C',
+                specificCondNote: 'Pada chiller R-123, kenaikan Condenser Approach sangat sering dipicu oleh masuknya udara/gas non-kondensabel ke ruang vakum selain fouling tabung.',
+                specificCondAction: 'Periksa counter jam kerja & efisiensi Purge Unit terlebih dahulu! Lakukan uji kebocoran vakum sebelum menjadwalkan tube brushing.',
+                specificEvapNote: 'Periksa level cairan refrigeran di flooded evaporator dan pastikan tidak ada kontaminasi air/kelembaban akibat kebocoran vakum.'
+            },
+            'R410A': {
+                name: 'R-410A (HFC Blend Near-Azeotropic)',
+                desc: 'Tekanan operasi tinggi (~1.6x R-22), koefisien perpindahan panas sangat baik, umumnya memakai brazed plate (BPHE) atau shell-and-tube.',
+                evapOpt: 2.0, evapWarn: 3.2,
+                condOpt: 2.0, condWarn: 3.2,
+                evapPress: '~8.3 bar(g) @ 5°C',
+                condPress: '~20.9 bar(g) @ 36°C',
+                specificCondNote: 'Tekanan kondensasi tinggi mempercepat pembentukan kerak kalsium jika suhu kulit tabung naik akibat fouling atau aliran air kurang.',
+                specificCondAction: 'Jika menggunakan Brazed Plate Heat Exchanger (BPHE), lakukan CIP (Clean-In-Place) chemical descaling dan bersihkan strainer Y-type.',
+                specificEvapNote: 'Periksa superheat pada Electronic Expansion Valve (EXV) serta kebersihan strainer masuk BPHE/evaporator.'
+            },
+            'R407C': {
+                name: 'R-407C (Zeotropic Blend — Glide ~5–7 K)',
+                desc: 'Memiliki temperature glide signifikan! Gunakan Dew Point untuk saturasi evaporator dan Mid-point/Bubble Point sesuai tabel OEM.',
+                evapOpt: 2.2, evapWarn: 3.5,
+                condOpt: 2.2, condWarn: 3.5,
+                evapPress: '~4.6 bar(g) [Dew] @ 5°C',
+                condPress: '~14.5 bar(g) [Mid] @ 36°C',
+                specificCondNote: 'Pastikan pembacaan suhu saturasi kondensor menggunakan referensi titik tengah (Mid-point) atau Bubble Point yang konsisten, serta cek potensi fraksinasi jika pernah terjadi kebocoran.',
+                specificCondAction: 'Verifikasi tabel P-T R-407C pada controller chiller (Dew vs Bubble point) dan bersihkan tabung kondensor dari kerak.',
+                specificEvapNote: 'Gunakan Dew Point temp untuk menghitung Evaporator Approach R-407C agar tidak terjadi kesalahan interpretasi akibat temperature glide.'
+            },
+            'R513A': {
+                name: 'R-513A (Azeotropic HFO/HFC Blend)',
+                desc: 'Pengganti low-GWP untuk R-134a dengan sifat azeotropik (nol glide) dan karakteristik tekanan yang hampir identik.',
+                evapOpt: 1.7, evapWarn: 2.8,
+                condOpt: 1.7, condWarn: 2.8,
+                evapPress: '~2.7 bar(g) @ 5°C',
+                condPress: '~8.4 bar(g) @ 36°C',
+                specificCondNote: 'Karakteristik perpindahan kalor setara R-134a; approach tinggi mengindikasikan kerak mineral/biofilm pada tabung kondensor.',
+                specificCondAction: 'Lakukan tube brushing kondensor dan periksa kualitas water treatment cooling tower.',
+                specificEvapNote: 'Periksa kebersihan tabung evaporator, fungsi EXV, dan sirkulasi balik oli POE.'
+            },
+            'R1234ze': {
+                name: 'R-1234ze(E) (HFO Ultra-Low GWP)',
+                desc: 'Fluida tunggal (nol glide) tekanan sedang-rendah untuk chiller sentrifugal & screw efisiensi tinggi generasi baru.',
+                evapOpt: 1.6, evapWarn: 2.7,
+                condOpt: 1.6, condWarn: 2.7,
+                evapPress: '~1.6 bar(g) @ 5°C',
+                condPress: '~5.8 bar(g) @ 36°C',
+                specificCondNote: 'Tekanan operasi relatif rendah; pastikan tidak ada udara terperangkap serta periksa kerak pada tabung kondensor.',
+                specificCondAction: 'Lakukan pembersihan tabung kondensor (brushing) dan evaluasi kinerja cooling tower.',
+                specificEvapNote: 'Periksa pendekatan suhu evaporator dan kestabilan level refrigeran pada flooded/falling-film evaporator.'
+            },
+            'R22': {
+                name: 'R-22 (HCFC-22 Legacy)',
+                desc: 'Fluida tunggal tekanan sedang pada unit chiller eksisting/lama.',
+                evapOpt: 2.0, evapWarn: 3.2,
+                condOpt: 2.0, condWarn: 3.2,
+                evapPress: '~4.8 bar(g) @ 5°C',
+                condPress: '~12.9 bar(g) @ 36°C',
+                specificCondNote: 'Pada unit chiller R-22 berumur tua, fouling tabung kondensor sering berkombinasi dengan penumpukan oli mineral di sirkuit.',
+                specificCondAction: 'Lakukan mechanical descaling tabung kondensor dan periksa sight glass level oli kompresor.',
+                specificEvapNote: 'Periksa superheat TXV/EXV, oil return system, dan kebersihan sisi air evaporator.'
+            },
+            'R717': {
+                name: 'R-717 (Ammonia / NH3 Industrial)',
+                desc: 'Koefisien perpindahan kalor sangat tinggi; approach desain umumnya sangat rapat (1.0°C – 1.5°C).',
+                evapOpt: 1.4, evapWarn: 2.3,
+                condOpt: 1.4, condWarn: 2.3,
+                evapPress: '~4.1 bar(g) @ 5°C',
+                condPress: '~12.9 bar(g) @ 36°C',
+                specificCondNote: 'Pada sistem Ammonia, akumulasi oli (oil logging) di dasar kondensor/evaporator dan gas non-kondensabel (udara/hidrogen) sangat cepat menaikkan approach.',
+                specificCondAction: 'Lakukan oil draining pada oil pot evaporator/kondensor serta aktifkan auto-purger untuk membuang non-condensable gases.',
+                specificEvapNote: 'Lakukan draining oli dari titik terendah evaporator/surge drum karena oli tidak larut dalam Ammonia.'
+            }
+        };
+
+        function getRefProfile() {
+            const code = document.getElementById('refrigerant-select').value;
+            return { code, ...refrigerantProfiles[code] };
+        }
+
+        function onRefrigerantChange() {
+            const prof = getRefProfile();
+            const unitSym = '°' + currentUnit;
+            const optEvapDisp = currentUnit === 'C' ? prof.evapOpt.toFixed(1) : (prof.evapOpt * 9/5).toFixed(1);
+            const optCondDisp = currentUnit === 'C' ? prof.condOpt.toFixed(1) : (prof.condOpt * 9/5).toFixed(1);
+
+            document.getElementById('ref-title').textContent = prof.name;
+            document.getElementById('ref-char').textContent = prof.desc;
+            document.getElementById('ref-tags').innerHTML = `
+                <span class="ref-tag">Batas Evap Approach: ≤ ${optEvapDisp} ${unitSym}</span>
+                <span class="ref-tag">Batas Cond Approach: ≤ ${optCondDisp} ${unitSym}</span>
+                <span class="ref-tag">Evap: ${prof.evapPress}</span>
+                <span class="ref-tag">Cond: ${prof.condPress}</span>
+            `;
+
+            document.getElementById('evap-formula').textContent = `Rumus: LCHWT - Evap Sat. Temp (Standar ${prof.code} ≤ ${optEvapDisp} ${unitSym})`;
+            document.getElementById('cond-formula').textContent = `Rumus: Cond Sat. Temp - LCWT (Standar ${prof.code} ≤ ${optCondDisp} ${unitSym})`;
+
+            if (prof.code === 'R407C') {
+                document.getElementById('evap-sat-label').textContent = 'Saturated Evap Refrigerant Temp (Dew Point)';
+                document.getElementById('cond-sat-label').textContent = 'Saturated Cond Refrigerant Temp (Mid/Bubble Point)';
+            } else {
+                document.getElementById('evap-sat-label').textContent = 'Saturated Evaporator Refrigerant Temp';
+                document.getElementById('cond-sat-label').textContent = 'Saturated Condenser Refrigerant Temp';
+            }
+
+            calculate();
+        }
+
+        function syncLcwt() {
+            document.getElementById('ct_hw').value = document.getElementById('lcwt').value;
+            calculate();
+        }
+
+        function syncCtHw() {
+            document.getElementById('lcwt').value = document.getElementById('ct_hw').value;
+            calculate();
+        }
+
+        function setUnit(unit) {
+            if (currentUnit === unit) return;
+            const inputs = ['lchwt', 'evap_sat', 'cond_sat', 'lcwt', 'ct_hw', 'ct_cw', 'ct_wb'];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el.value !== '') {
+                    let val = parseFloat(el.value);
+                    if (unit === 'F') {
+                        val = (val * 9/5) + 32;
+                    } else {
+                        val = (val - 32) * 5/9;
+                    }
+                    el.value = val.toFixed(1);
+                }
+            });
+
+            currentUnit = unit;
+            document.getElementById('btn-c').classList.toggle('active', unit === 'C');
+            document.getElementById('btn-f').classList.toggle('active', unit === 'F');
+            document.querySelectorAll('.unit-sym').forEach(el => el.textContent = '°' + unit);
+            
+            if (unit === 'C') {
+                document.getElementById('lchwt').placeholder = 'Contoh: 6.7';
+                document.getElementById('evap_sat').placeholder = 'Contoh: 5.5';
+                document.getElementById('cond_sat').placeholder = 'Contoh: 36.2';
+                document.getElementById('lcwt').placeholder = 'Contoh: 35.0';
+                document.getElementById('ct_hw').placeholder = 'Contoh: 35.0';
+                document.getElementById('ct_cw').placeholder = 'Contoh: 29.5';
+                document.getElementById('ct_wb').placeholder = 'Contoh: 26.5';
+            } else {
+                document.getElementById('lchwt').placeholder = 'Contoh: 44.0';
+                document.getElementById('evap_sat').placeholder = 'Contoh: 42.0';
+                document.getElementById('cond_sat').placeholder = 'Contoh: 97.2';
+                document.getElementById('lcwt').placeholder = 'Contoh: 95.0';
+                document.getElementById('ct_hw').placeholder = 'Contoh: 95.0';
+                document.getElementById('ct_cw').placeholder = 'Contoh: 85.0';
+                document.getElementById('ct_wb').placeholder = 'Contoh: 79.5';
+            }
+            onRefrigerantChange();
+        }
+
+        function evaluateChillerStatus(diffC, type, prof) {
+            const optLimit = type === 'evap' ? prof.evapOpt : prof.condOpt;
+            const warnLimit = type === 'evap' ? prof.evapWarn : prof.condWarn;
+
+            if (diffC < 0) {
+                return {
+                    level: 'critical',
+                    label: 'Anomali Sensor (Negatif)',
+                    color: '#ef4444',
+                    bg: 'rgba(239, 68, 68, 0.15)',
+                    desc: 'Nilai approach negatif tidak valid secara termodinamika. Sensor suhu atau transduser tekanan mengalami penyimpangan.'
+                };
+            }
+            if (diffC <= optLimit) {
+                return {
+                    level: 'good',
+                    label: `Optimal (${prof.code})`,
+                    color: '#10b981',
+                    bg: 'rgba(16, 185, 129, 0.15)',
+                    desc: type === 'evap' 
+                        ? `Perpindahan panas evaporator optimal sesuai batas desain ${prof.code} (≤ ${optLimit}°C).` 
+                        : `Perpindahan panas kondensor optimal sesuai batas desain ${prof.code} (≤ ${optLimit}°C).`
+                };
+            } else if (diffC <= warnLimit) {
+                return {
+                    level: 'warn',
+                    label: 'Perlu Perhatian (Sedang)',
+                    color: '#f59e0b',
+                    bg: 'rgba(245, 158, 11, 0.15)',
+                    desc: type === 'evap'
+                        ? `Melebihi batas optimal ${prof.code} (${optLimit}°C). Mulai terjadi fouling ringan atau distribusi refrigeran kurang merata.`
+                        : `Melebihi batas optimal ${prof.code} (${optLimit}°C). Indikasi awal terbentuknya kerak (scaling) atau penurunan efektivitas pelepasan panas.`
+                };
+            } else {
+                return {
+                    level: 'critical',
+                    label: 'Tinggi / Kritis (Fouling)',
+                    color: '#ef4444',
+                    bg: 'rgba(239, 68, 68, 0.15)',
+                    desc: type === 'evap'
+                        ? `Hambatan termal evaporator tinggi (> ${warnLimit}°C)! Memaksa kompresor bekerja lebih berat untuk menjaga LCHWT.`
+                        : `Hambatan termal kondensor tinggi (> ${warnLimit}°C)! Tekanan kondensasi (head pressure) meningkat signifikan.`
+                };
+            }
+        }
+
+        function evaluateCoolingTowerStatus(appDiffC, rngDiffC) {
+            let level = 'good';
+            let label = 'Optimal (Normal)';
+            let color = '#10b981';
+            let bg = 'rgba(16, 185, 129, 0.15)';
+            let notes = [];
+
+            if (!isNaN(appDiffC)) {
+                if (appDiffC < 0) {
+                    level = 'critical'; label = 'Anomali Sensor (Negatif)'; color = '#ef4444'; bg = 'rgba(239, 68, 68, 0.15)';
+                    notes.push('Cold water tidak mungkin lebih dingin dari suhu Wet Bulb lingkungan.');
+                } else if (appDiffC <= 3.3) {
+                    notes.push('CT Approach optimal (perpindahan panas evaporatif & aliran udara fan bekerja baik).');
+                } else if (appDiffC <= 4.5) {
+                    level = 'warn'; label = 'Perlu Perhatian (Sedang)'; color = '#f59e0b'; bg = 'rgba(245, 158, 11, 0.15)';
+                    notes.push('CT Approach mulai melebar; efektivitas pendinginan evaporatif menurun.');
+                } else {
+                    level = 'critical'; label = 'Approach Tinggi (Kritis)'; color = '#ef4444'; bg = 'rgba(239, 68, 68, 0.15)';
+                    notes.push('CT Approach terlalu tinggi! Suhu air masuk kondensor (ECWT) menjadi lebih panas dari desain.');
+                }
+            }
+
+            if (!isNaN(rngDiffC)) {
+                if (rngDiffC < 0) {
+                    level = 'critical'; label = 'Anomali Aliran / Sensor'; color = '#ef4444'; bg = 'rgba(239, 68, 68, 0.15)';
+                    notes.push('Hot water lebih rendah dari cold water.');
+                } else if (rngDiffC < 3.5) {
+                    if (level === 'good') {
+                        level = 'info'; label = 'Info Beban / Aliran'; color = '#38bdf8'; bg = 'rgba(56, 189, 248, 0.15)';
+                    }
+                    notes.push('Range rendah (<3.5°C): beban chiller rendah (part-load) atau debit pompa kondensor berlebih.');
+                } else if (rngDiffC > 7.0) {
+                    if (level !== 'critical') {
+                        level = 'warn'; label = 'Perlu Perhatian (Range Tinggi)'; color = '#f59e0b'; bg = 'rgba(245, 158, 11, 0.15)';
+                    }
+                    notes.push('Range tinggi (>7.0°C): debit aliran air kondensor terlalu lambat/terhambat.');
+                } else {
+                    notes.push('Range berada pada kisaran desain normal (4.5°C - 6.5°C).');
+                }
+            }
+
+            return { level, label, color, bg, desc: notes.join(' ') };
+        }
+
+        function generateIntegratedAnalysis(evapDiffC, condDiffC, ctAppDiffC, ctRngDiffC, prof) {
+            const rcList = document.getElementById('root-cause-list');
+            const actList = document.getElementById('action-list');
+            const badge = document.getElementById('overall-status-badge');
+            const energyBox = document.getElementById('energy-callout');
+            const panel = document.getElementById('analysis-panel');
+
+            const hasAny = !isNaN(evapDiffC) || !isNaN(condDiffC) || !isNaN(ctAppDiffC) || !isNaN(ctRngDiffC);
+            if (!hasAny) {
+                badge.textContent = 'Menunggu Input Data';
+                badge.style.background = 'rgba(56, 189, 248, 0.15)';
+                badge.style.color = '#38bdf8';
+                panel.style.borderTopColor = '#38bdf8';
+                energyBox.style.display = 'none';
+                rcList.innerHTML = `<li class="finding-item" style="border-left-color: var(--muted); color: var(--muted);">Masukkan parameter suhu pada kartu di atas untuk menjalankan analisa korelasi antara Evaporator, Kondensor, dan Cooling Tower (${prof.code}).</li>`;
+                actList.innerHTML = `<li class="finding-item" style="border-left-color: var(--muted); color: var(--muted);">Daftar langkah pemeriksaan dan perbaikan teknis akan muncul secara otomatis berdasarkan hasil diagnosa.</li>`;
+                return;
+            }
+
+            let rootCauses = [];
+            let actions = [];
+            let severityScore = 0;
+
+            // 1. Sensor Anomaly Check
+            if ((!isNaN(evapDiffC) && evapDiffC < 0) || (!isNaN(condDiffC) && condDiffC < 0) || (!isNaN(ctAppDiffC) && ctAppDiffC < 0) || (!isNaN(ctRngDiffC) && ctRngDiffC < 0)) {
+                severityScore = 2;
+                rootCauses.push({
+                    color: '#ef4444',
+                    title: 'Kesalahan Pembacaan Sensor / Transduser',
+                    text: 'Ditemukan nilai selisih suhu negatif yang melanggar hukum perpindahan panas. Kemungkinan sensor NTC/RTD bergeser (drift), kabel longgar, atau pembacaan tekanan saturasi tidak akurat.'
+                });
+                actions.push({
+                    priority: 'SEGERA',
+                    pColor: '#ef4444',
+                    title: 'Kalibrasi & Verifikasi Sensor Lapangan',
+                    text: 'Bandingkan pembacaan panel kontrol chiller dengan termometer digital terkalibrasi pada thermowell pipa dan periksa akurasi pressure transducer.'
+                });
+            }
+
+            // 2. Evaporator Analysis (Refrigerant-aware)
+            if (!isNaN(evapDiffC) && evapDiffC >= 0) {
+                if (evapDiffC > prof.evapWarn) {
+                    severityScore = Math.max(severityScore, 2);
+                    rootCauses.push({
+                        color: '#ef4444',
+                        title: `Hambatan Termal Berat pada Evaporator (${prof.code} > ${prof.evapWarn}°C)`,
+                        text: `Perpindahan panas dari air dingin ke refrigeran ${prof.code} terhambat. ${prof.specificEvapNote}`
+                    });
+                    actions.push({
+                        priority: 'PRIORITAS 1',
+                        pColor: '#ef4444',
+                        title: `Pembersihan Tabung & Pemeriksaan Sirkuit ${prof.code}`,
+                        text: 'Lakukan mechanical tube brushing atau chemical cleaning evaporator. Periksa superheat hisap, sight glass, level oli kompresor, dan fungsi katup ekspansi (EXV/TXV).'
+                    });
+                } else if (evapDiffC > prof.evapOpt) {
+                    severityScore = Math.max(severityScore, 1);
+                    rootCauses.push({
+                        color: '#f59e0b',
+                        title: `Penurunan Efisiensi Evaporator (${prof.evapOpt}°C – ${prof.evapWarn}°C)`,
+                        text: `Mulai terbentuk lapisan tipis kotoran (biofilm/sludge) pada sisi air dingin atau bukaan katup ekspansi ${prof.code} belum optimal pada beban saat ini.`
+                    });
+                    actions.push({
+                        priority: 'TERJADWAL',
+                        pColor: '#f59e0b',
+                        title: 'Inspeksi Water Treatment & Superheat',
+                        text: 'Periksa strainer pipa chilled water, evaluasi kualitas air closed-loop (inhibitor korosi), dan pantau tren approach secara berkala.'
+                    });
+                }
+            }
+
+            // 3. Condenser Analysis (Refrigerant-aware)
+            if (!isNaN(condDiffC) && condDiffC >= 0) {
+                if (condDiffC > prof.condWarn) {
+                    severityScore = Math.max(severityScore, 2);
+                    rootCauses.push({
+                        color: '#ef4444',
+                        title: `Hambatan Termal Berat pada Kondensor (${prof.code} > ${prof.condWarn}°C)`,
+                        text: `Panas dari refrigeran ${prof.code} gagal dilepas ke air cooling tower secara efektif. ${prof.specificCondNote}`
+                    });
+                    actions.push({
+                        priority: 'PRIORITAS 1',
+                        pColor: '#ef4444',
+                        title: `Tindakan Perbaikan Kondensor (${prof.code})`,
+                        text: prof.specificCondAction
+                    });
+                } else if (condDiffC > prof.condOpt) {
+                    severityScore = Math.max(severityScore, 1);
+                    rootCauses.push({
+                        color: '#f59e0b',
+                        title: `Indikasi Awal Scaling / Penurunan Kalor Kondensor (${prof.condOpt}°C – ${prof.condWarn}°C)`,
+                        text: `Mulai terjadi pengendapan mineral (scaling) atau biofilm pada dinding dalam tabung kondensor yang menahan pelepasan kalor ${prof.code}.`
+                    });
+                    actions.push({
+                        priority: 'TERJADWAL',
+                        pColor: '#f59e0b',
+                        title: 'Evaluasi Chemical Dosing & Tube Cleaning',
+                        text: 'Periksa dosis scale inhibitor & biocide pada basin cooling tower, dan jadwalkan pembersihan tabung saat jadwal preventive maintenance.'
+                    });
+                }
+            }
+
+            // 4. Cooling Tower Approach Analysis
+            if (!isNaN(ctAppDiffC) && ctAppDiffC >= 0) {
+                if (ctAppDiffC > 4.5) {
+                    severityScore = Math.max(severityScore, 2);
+                    rootCauses.push({
+                        color: '#ef4444',
+                        title: 'Performa Perpindahan Kalor Cooling Tower Buruk (> 4.5°C)',
+                        text: 'Air keluar cooling tower terlalu panas dibanding suhu Wet Bulb Surabaya. Penyebab: media fill tersumbat kerak/lumut, nozzle penyemprot buntu, V-belt fan kendor/putus, atau terjadi resirkulasi udara buang yang lembap.'
+                    });
+                    actions.push({
+                        priority: 'PRIORITAS 1',
+                        pColor: '#ef4444',
+                        title: 'Overhaul Mekanikal & Pembersihan Media Fill CT',
+                        text: 'Periksa kecepatan putar (RPM) dan arus motor fan, kencangkan V-belt, bersihkan nozzle distribusi air serta media fill dari kerak/lumut, dan pastikan louver udara masuk tidak terhalang.'
+                    });
+                } else if (ctAppDiffC > 3.3) {
+                    severityScore = Math.max(severityScore, 1);
+                    rootCauses.push({
+                        color: '#f59e0b',
+                        title: 'Efisiensi Cooling Tower Mulai Menurun (3.3°C – 4.5°C)',
+                        text: 'Kontak antara udara dan air di dalam menara pendingin berkurang akibat distribusi air yang tidak merata atau kotoran pada kisi-kisi fill.'
+                    });
+                    actions.push({
+                        priority: 'TERJADWAL',
+                        pColor: '#f59e0b',
+                        title: 'Pembersihan Basin, Strainer & Nozzle CT',
+                        text: 'Lakukan blowdown untuk menurunkan TDS air sirkulasi, bersihkan saringan basin, dan cek apakah semua fan cell beroperasi sesuai staging VFD.'
+                    });
+                }
+            }
+
+            // 5. Cooling Tower Range & Flow Correlation
+            if (!isNaN(ctRngDiffC) && ctRngDiffC >= 0) {
+                if (ctRngDiffC > 7.0) {
+                    severityScore = Math.max(severityScore, 1);
+                    rootCauses.push({
+                        color: '#f59e0b',
+                        title: 'Debit Aliran Air Kondensor Terlalu Rendah (Range > 7.0°C)',
+                        text: 'Selisih suhu masuk dan keluar cooling tower terlalu besar. Ini menandakan laju aliran air (GPM) di bawah desain sehingga air menyerap panas terlalu lama di dalam kondensor.'
+                    });
+                    actions.push({
+                        priority: 'PERIKSA ALIRAN',
+                        pColor: '#f59e0b',
+                        title: 'Cek Strainer Pompa Kondensor & Posisi Valve',
+                        text: 'Bersihkan Y-strainer pada sisi hisap pompa condenser water, periksa tekanan diferensial (ΔP) melintasi kondensor, dan pastikan butterfly/balancing valve terbuka penuh.'
+                    });
+                } else if (ctRngDiffC < 3.5 && (!isNaN(condDiffC) && condDiffC > prof.condWarn)) {
+                    rootCauses.push({
+                        color: '#38bdf8',
+                        title: 'Kombinasi Range Rendah + Condenser Approach Tinggi',
+                        text: `Debit air kondensor cukup/berlebih (Range rendah), namun panas ${prof.code} tidak berpindah ke air (Condenser Approach tinggi). Ini mengonfirmasi masalah murni pada fouling tabung kondensor atau non-condensables, bukan kekurangan aliran air.`
+                    });
+                }
+            }
+
+            // 6. Healthy State
+            if (rootCauses.length === 0) {
+                rootCauses.push({
+                    color: '#10b981',
+                    title: `Seluruh Parameter ${prof.code} Berada dalam Batas Desain Optimal`,
+                    text: 'Koefisien perpindahan panas pada evaporator, kondensor, dan menara pendingin berjalan seimbang. Tidak ditemukan indikasi fouling, kekurangan aliran, maupun gangguan mekanikal.'
+                });
+                actions.push({
+                    priority: 'PREVENTIF',
+                    pColor: '#10b981',
+                    title: 'Pertahankan Program Preventive Maintenance & Log Rutin',
+                    text: 'Simpan hasil pembacaan ini ke Logbook harian Utility untuk memantau baseline performa. Jaga parameter kimia air (pH, konduktivitas/TDS, biocide) tetap stabil.'
+                });
+            }
+
+            // Update overall badge & panel border
+            if (severityScore === 2) {
+                badge.textContent = `Status (${prof.code}): Perlu Tindakan Segera (Kritis)`;
+                badge.style.background = 'rgba(239, 68, 68, 0.15)';
+                badge.style.color = '#ef4444';
+                panel.style.borderTopColor = '#ef4444';
+            } else if (severityScore === 1) {
+                badge.textContent = `Status (${prof.code}): Perlu Perhatian (Warning)`;
+                badge.style.background = 'rgba(245, 158, 11, 0.15)';
+                badge.style.color = '#f59e0b';
+                panel.style.borderTopColor = '#f59e0b';
+            } else {
+                badge.textContent = `Status (${prof.code}): Sistem Optimal (Sehat)`;
+                badge.style.background = 'rgba(16, 185, 129, 0.15)';
+                badge.style.color = '#10b981';
+                panel.style.borderTopColor = '#10b981';
+            }
+
+            rcList.innerHTML = rootCauses.map(item => `
+                <li class="finding-item" style="border-left-color: ${item.color};">
+                    <strong style="color: ${item.color};">${item.title}</strong>
+                    <span style="color: #cbd5e1;">${item.text}</span>
+                </li>
+            `).join('');
+
+            actList.innerHTML = actions.map(item => `
+                <li class="finding-item" style="border-left-color: ${item.pColor};">
+                    <strong><span class="action-priority" style="background: ${item.pColor}25; color: ${item.pColor};">${item.priority}</span>${item.title}</strong>
+                    <span style="color: #cbd5e1;">${item.text}</span>
+                </li>
+            `).join('');
+
+            // Energy Impact Estimation
+            let excessEvapC = (!isNaN(evapDiffC) && evapDiffC > prof.evapOpt) ? (evapDiffC - prof.evapOpt) : 0;
+            let excessCondC = (!isNaN(condDiffC) && condDiffC > prof.condOpt) ? (condDiffC - prof.condOpt) : 0;
+            let excessCtC = (!isNaN(ctAppDiffC) && ctAppDiffC > 3.3) ? (ctAppDiffC - 3.3) : 0;
+
+            let totalLiftPenaltyC = excessEvapC + excessCondC + excessCtC;
+            if (totalLiftPenaltyC > 0.2) {
+                let estWasteLow = (totalLiftPenaltyC * 2.5).toFixed(1);
+                let estWasteHigh = (totalLiftPenaltyC * 3.5).toFixed(1);
+                energyBox.style.display = 'block';
+                energyBox.innerHTML = `<strong>Estimasi Dampak Konsumsi Energi (${prof.code}):</strong> Akumulasi kenaikan temperatur lift kompresor akibat approach di atas standar mencapai <strong>+${totalLiftPenaltyC.toFixed(2)} °C</strong>. Kondisi ini diperkirakan meningkatkan konsumsi daya listrik kompresor chiller sebesar <strong>${estWasteLow}% – ${estWasteHigh}%</strong> dari kondisi bersih.`;
+            } else {
+                energyBox.style.display = 'none';
+            }
+        }
+
+        function calculate() {
+            const prof = getRefProfile();
+            const lchwt = parseFloat(document.getElementById('lchwt').value);
+            const evapSat = parseFloat(document.getElementById('evap_sat').value);
+            const condSat = parseFloat(document.getElementById('cond_sat').value);
+            const lcwt = parseFloat(document.getElementById('lcwt').value);
+            const ctHw = parseFloat(document.getElementById('ct_hw').value);
+            const ctCw = parseFloat(document.getElementById('ct_cw').value);
+            const ctWb = parseFloat(document.getElementById('ct_wb').value);
+
+            const unitDiffLabel = currentUnit === 'C' ? '°C' : '°F';
+
+            let evapDiffC = NaN;
+            let condDiffC = NaN;
+            let ctAppDiffC = NaN;
+            let ctRngDiffC = NaN;
+
+            // 1. Evaporator Calculation
+            if (!isNaN(lchwt) && !isNaN(evapSat)) {
+                const evapApp = lchwt - evapSat;
+                evapDiffC = currentUnit === 'C' ? evapApp : evapApp * 5/9;
+                const status = evaluateChillerStatus(evapDiffC, 'evap', prof);
+
+                document.getElementById('evap-val').textContent = `${evapApp.toFixed(2)} ${unitDiffLabel}`;
+                document.getElementById('evap-val').style.color = status.color;
+                document.getElementById('evap-box').style.borderLeftColor = status.color;
+                document.getElementById('evap-status-wrap').innerHTML = `<span class="status-pill" style="background:${status.bg}; color:${status.color}">${status.label}</span>`;
+                document.getElementById('evap-desc').textContent = status.desc;
+            } else {
+                document.getElementById('evap-val').textContent = '--';
+                document.getElementById('evap-val').style.color = 'var(--text)';
+                document.getElementById('evap-box').style.borderLeftColor = 'var(--accent)';
+                document.getElementById('evap-status-wrap').innerHTML = '';
+                document.getElementById('evap-desc').textContent = 'Masukkan suhu LCHWT dan saturasi refrigeran evaporator.';
+            }
+
+            // 2. Condenser Calculation
+            if (!isNaN(condSat) && !isNaN(lcwt)) {
+                const condApp = condSat - lcwt;
+                condDiffC = currentUnit === 'C' ? condApp : condApp * 5/9;
+                const status = evaluateChillerStatus(condDiffC, 'cond', prof);
+
+                document.getElementById('cond-val').textContent = `${condApp.toFixed(2)} ${unitDiffLabel}`;
+                document.getElementById('cond-val').style.color = status.color;
+                document.getElementById('cond-box').style.borderLeftColor = status.color;
+                document.getElementById('cond-status-wrap').innerHTML = `<span class="status-pill" style="background:${status.bg}; color:${status.color}">${status.label}</span>`;
+                document.getElementById('cond-desc').textContent = status.desc;
+            } else {
+                document.getElementById('cond-val').textContent = '--';
+                document.getElementById('cond-val').style.color = 'var(--text)';
+                document.getElementById('cond-box').style.borderLeftColor = 'var(--accent)';
+                document.getElementById('cond-status-wrap').innerHTML = '';
+                document.getElementById('cond-desc').textContent = 'Masukkan suhu saturasi refrigeran kondensor dan LCWT.';
+            }
+
+            // 3. Cooling Tower Calculation
+            const hasCtApp = !isNaN(ctCw) && !isNaN(ctWb);
+            const hasCtRng = !isNaN(ctHw) && !isNaN(ctCw);
+
+            if (hasCtApp) {
+                const ctApp = ctCw - ctWb;
+                ctAppDiffC = currentUnit === 'C' ? ctApp : ctApp * 5/9;
+                document.getElementById('ct-app-val').textContent = `${ctApp.toFixed(2)} ${unitDiffLabel}`;
+            } else {
+                document.getElementById('ct-app-val').textContent = '--';
+                document.getElementById('ct-app-val').style.color = 'var(--text)';
+            }
+
+            if (hasCtRng) {
+                const ctRng = ctHw - ctCw;
+                ctRngDiffC = currentUnit === 'C' ? ctRng : ctRng * 5/9;
+                document.getElementById('ct-rng-val').textContent = `${ctRng.toFixed(2)} ${unitDiffLabel}`;
+            } else {
+                document.getElementById('ct-rng-val').textContent = '--';
+                document.getElementById('ct-rng-val').style.color = 'var(--text)';
+            }
+
+            if (hasCtApp || hasCtRng) {
+                const status = evaluateCoolingTowerStatus(ctAppDiffC, ctRngDiffC);
+                if (hasCtApp) document.getElementById('ct-app-val').style.color = status.color;
+                if (hasCtRng) document.getElementById('ct-rng-val').style.color = status.color;
+                document.getElementById('ct-box').style.borderLeftColor = status.color;
+                document.getElementById('ct-status-wrap').innerHTML = `<span class="status-pill" style="background:${status.bg}; color:${status.color}">${status.label}</span>`;
+                document.getElementById('ct-desc').textContent = status.desc;
+            } else {
+                document.getElementById('ct-box').style.borderLeftColor = 'var(--accent)';
+                document.getElementById('ct-status-wrap').innerHTML = '';
+                document.getElementById('ct-desc').textContent = 'Masukkan suhu Cold Water, Hot Water, dan Ambient Wet Bulb.';
+            }
+
+            generateIntegratedAnalysis(evapDiffC, condDiffC, ctAppDiffC, ctRngDiffC, prof);
+        }
+
+        function loadSample(mode) {
+            if (mode === 'optimal') {
+                if (currentUnit === 'C') {
+                    document.getElementById('lchwt').value = '6.7';
+                    document.getElementById('evap_sat').value = '5.4';
+                    document.getElementById('cond_sat').value = '36.3';
+                    document.getElementById('lcwt').value = '35.0';
+                    document.getElementById('ct_hw').value = '35.0';
+                    document.getElementById('ct_cw').value = '29.5';
+                    document.getElementById('ct_wb').value = '26.5';
+                } else {
+                    document.getElementById('lchwt').value = '44.0';
+                    document.getElementById('evap_sat').value = '41.7';
+                    document.getElementById('cond_sat').value = '97.3';
+                    document.getElementById('lcwt').value = '95.0';
+                    document.getElementById('ct_hw').value = '95.0';
+                    document.getElementById('ct_cw').value = '85.1';
+                    document.getElementById('ct_wb').value = '79.7';
+                }
+            } else {
+                if (currentUnit === 'C') {
+                    document.getElementById('lchwt').value = '7.2';
+                    document.getElementById('evap_sat').value = '4.9';
+                    document.getElementById('cond_sat').value = '40.5';
+                    document.getElementById('lcwt').value = '37.0';
+                    document.getElementById('ct_hw').value = '37.0';
+                    document.getElementById('ct_cw').value = '31.8';
+                    document.getElementById('ct_wb').value = '26.8';
+                } else {
+                    document.getElementById('lchwt').value = '45.0';
+                    document.getElementById('evap_sat').value = '40.8';
+                    document.getElementById('cond_sat').value = '104.9';
+                    document.getElementById('lcwt').value = '98.6';
+                    document.getElementById('ct_hw').value = '98.6';
+                    document.getElementById('ct_cw').value = '89.2';
+                    document.getElementById('ct_wb').value = '80.2';
+                }
+            }
+            calculate();
+        }
+
+        function resetForm() {
+            ['lchwt', 'evap_sat', 'cond_sat', 'lcwt', 'ct_hw', 'ct_cw', 'ct_wb'].forEach(id => document.getElementById(id).value = '');
+            calculate();
+        }
+
+        function saveLog() {
+            const prof = getRefProfile();
+            const evapText = document.getElementById('evap-val').textContent;
+            const condText = document.getElementById('cond-val').textContent;
+            const ctAppText = document.getElementById('ct-app-val').textContent;
+            const ctRngText = document.getElementById('ct-rng-val').textContent;
+            const statusText = document.getElementById('overall-status-badge').textContent.replace(/^Status.*?:\s*/, '');
+
+            if (evapText === '--' && condText === '--' && ctAppText === '--' && ctRngText === '--') {
+                alert('Masukkan minimal satu pasang data suhu terlebih dahulu.');
+                return;
+            }
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            logs.unshift({
+                time: timeStr,
+                ref: prof.code,
+                evap: evapText,
+                cond: condText,
+                ctApp: ctAppText,
+                ctRng: ctRngText,
+                status: statusText
+            });
+            renderLogs();
+        }
+
+        function clearLogs() {
+            logs = [];
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('log-container');
+            if (logs.length === 0) {
+                container.innerHTML = '<p class="empty-state">Belum ada data tersimpan. Klik "Simpan Log" untuk mencatat pembacaan saat ini.</p>';
+                return;
+            }
+            let html = `<table>
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Refrigeran</th>
+                        <th>Evap Approach</th>
+                        <th>Cond Approach</th>
+                        <th>CT Approach</th>
+                        <th>CT Range</th>
+                        <th>Kesimpulan Sistem</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+            logs.forEach(item => {
+                html += `<tr>
+                    <td>${item.time}</td>
+                    <td><span style="color: var(--accent); font-weight: 600;">${item.ref}</span></td>
+                    <td><strong>${item.evap}</strong></td>
+                    <td><strong>${item.cond}</strong></td>
+                    <td><strong>${item.ctApp}</strong></td>
+                    <td><strong>${item.ctRng}</strong></td>
+                    <td>${item.status}</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Initialize refrigerant banner on load
+        onRefrigerantChange();
+    </script>
+</body>
+</html>
